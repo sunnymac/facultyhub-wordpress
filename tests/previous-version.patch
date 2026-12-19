@@ -1,0 +1,559 @@
+--- a/assets/admin.css
++++ b/assets/admin.css
+@@ -178,26 +178,3 @@
+ .fh-diagnostic .is-included {color:#136b37}
+ .fh-diagnostic .is-blocked {color:#8a4b00}
+ #fh-experience-approval {scroll-margin-top:60px}
+-/* 0.9.7 visual template picker */
+-.fh-template-library {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
+-.fh-template-gallery {background:#fff;padding:14px;}
+-.fh-template-gallery>summary {font-size:16px;color:#235587;cursor:pointer;padding:4px 0;}
+-.fh-gallery-tabs {display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;}
+-.fh-gallery-tabs button[aria-pressed=true] {background:#2271b1;color:#fff;border-color:#2271b1;}
+-.fh-gallery-device {border:0;padding:0;margin:0 0 12px;min-width:0;}
+-.fh-gallery-device[hidden] {display:none!important;}
+-.fh-gallery-device legend {font-weight:600;margin:0 0 8px;}
+-.fh-template-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr));gap:9px;}
+-.fh-template-option {position:relative;display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:9px;border:2px solid #dce2e8;border-radius:8px;cursor:pointer;background:#fff;min-width:0;}
+-.fh-template-option:hover {border-color:#8ab2d4;}
+-.fh-template-option:has(input:checked) {border-color:#2271b1;background:#f0f6fc;}
+-.fh-template-option:focus-within {outline:2px solid #2271b1;outline-offset:2px;}
+-.fh-template-option input {margin:0;}
+-.fh-template-option svg {width:100%;height:auto;display:block;}
+-.fh-template-option span {font-weight:600;overflow-wrap:anywhere;}
+-.fh-gallery-preview {max-width:100%;overflow:auto;background:#f4f7fa;border:1px solid #dce2e8;border-radius:8px;padding:8px;box-sizing:border-box;}
+-.fh-gallery-preview iframe {display:block;margin:0 auto;max-width:none;border:0;background:#fff;height:500px;width:940px;}
+-.fh-template-gallery[data-fh-gallery=card] .fh-gallery-preview iframe {height:390px;}
+-.fh-studio-nav {display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;padding:10px;background:#f4f7fa;border:1px solid #dce2e8;border-radius:8px;}
+-.fh-studio-nav a {padding:5px 9px;border:1px solid #c9d8e5;border-radius:5px;background:#fff;text-decoration:none;}
+-.fh-admin [id^=fh-studio-] {scroll-margin-top:65px;}
+--- a/assets/admin.js
++++ b/assets/admin.js
+@@ -259,47 +259,3 @@
+   });
+   paint();
+ })();
+-// Native radio choices remain part of the existing form, including hidden device panels.
+-(() => {
+-  const escapeAttr = s => s.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+-  const links = ['fh-review-preview-css','fh-directory-design-preview-css'].map(id => document.getElementById(id)?.href).filter(Boolean).map(url => '<link rel="stylesheet" href="'+escapeAttr(url)+'">').join('');
+-  for(const gallery of document.querySelectorAll('[data-fh-gallery]')) {
+-    const frame=gallery.querySelector('iframe');
+-    let device='desktop';
+-    function refresh() {
+-      const input=gallery.querySelector('input[type=radio][name="'+gallery.dataset.fhGallery+'['+device+']"]:checked');
+-      if(!input || !gallery.open) return;
+-      const sample=Array.from(gallery.querySelectorAll('template[data-fh-sample]')).find(t=>t.dataset.fhSample===input.value);
+-      if(!sample) return;
+-      frame.style.width=device==='mobile'?'375px':gallery.dataset.fhGallery==='card'?'800px':'940px';
+-      // Apply unsaved visual controls to fictional markup; never read actual faculty data here.
+-      const holder=document.createElement('div');holder.append(sample.content.cloneNode(true));
+-      const root=holder.querySelector('main'), profile=holder.querySelector('.fhr-card,.fhr-portfolio'), form=gallery.closest('form');
+-      const allowed={header:['template','solid','gradient','light'],shape:['template','circle','rounded','square'],highlights:['icons','numbers','text'],qualification:['template','timeline','table','list'],interests:['template','tags','plain'],sections:['template','single','two','adaptive'],platforms:['icons','text']};
+-      for(const [key,values] of Object.entries(allowed)) {
+-        const value=form.elements['visual['+key+']']?.value;
+-        if(values.includes(value)){values.forEach(v=>profile.classList.remove('fhr-opt-'+key+'-'+v));profile.classList.add('fhr-opt-'+key+'-'+value);}
+-      }
+-      const icons=form.elements['visual[section_icons]'];
+-      if(icons){profile.classList.toggle('fhr-opt-section-icons',icons.checked);profile.classList.toggle('fhr-opt-no-section-icons',!icons.checked);}
+-      const print=form.elements['visual[print]'];
+-      if(gallery.dataset.fhGallery==='full'&&print){const old=profile.querySelector('.fhr-print');if(!print.checked)old?.remove();else if(!old){const button=document.createElement('button');button.type='button';button.className='fhr-print';button.textContent='Print profile';profile.querySelector('.fhr-profile-header').append(button);}}
+-      for(const [name,css,min,max] of [['radius','--fhr-radius',0,32],['photo','--fhr-photo',60,150],['gap','--fhr-gap',8,32],['padding','--fhr-padding',10,32],['visual[desktop_photo]','--fhr-profile-photo',60,180],['visual[mobile_photo]','--fhr-profile-photo-mobile',60,180]]) {
+-        const value=form.elements[name]?.value;if(value!==''&&Number.isFinite(Number(value)))root.style.setProperty(css,Math.max(min,Math.min(max,Math.abs(Math.trunc(Number(value)))))+'px');
+-      }
+-      const accent=form.elements.accent?.value;if(/^#[0-9a-f]{6}$/i.test(accent||''))root.style.setProperty('--fhr-accent',accent);
+-      frame.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">'+links+'</head><body style="margin:0">'+holder.innerHTML+'</body></html>';
+-    }
+-    function switchDevice(next) {
+-      device=next;
+-      gallery.querySelectorAll('[data-fh-device]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fhDevice===device)));
+-      gallery.querySelectorAll('[data-fh-device-panel]').forEach(panel=>panel.hidden=panel.dataset.fhDevicePanel!==device);
+-      refresh();
+-    }
+-    gallery.addEventListener('click',e=>{const b=e.target.closest('[data-fh-device]');if(b) switchDevice(b.dataset.fhDevice);});
+-    gallery.addEventListener('change',e=>{if(e.target.matches('input[type=radio]'))refresh();});
+-    gallery.addEventListener('toggle',e=>{if(e.target===gallery&&gallery.open)refresh();});
+-    let visualTimer; gallery.closest('form').addEventListener('input',e=>{if(/^(visual\[|accent$|radius$|photo$|gap$|padding$)/.test(e.target.name||'')){clearTimeout(visualTimer);visualTimer=setTimeout(refresh,120);}});
+-    switchDevice('desktop');
+-  }
+-})();
+--- a/assets/directory-design.css
++++ b/assets/directory-design.css
+@@ -71,155 +71,3 @@
+   .fhr-v2 .fhr-dialog-bar,.fhr-v2 .fhr-dialog-footer {padding:10px 12px;}
+   .fhr-v2 .fhr-dialog-body {padding:10px 12px;}
+ }
+-
+-/* 0.9.7 — responsive portfolio library. Existing templates keep their original geometry. */
+-.fhr-v2 .fhr-profile-header {min-width:0;position:relative;}
+-.fhr-v2 .fhr-highlights,.fhr-v2 .fhr-section-icon,.fhr-v2 .fhr-platform-mark {display:none;}
+-.fhr-v2 .fhr-profile-section > summary {display:none;}
+-.fhr-v2 .fhr-profile-section > summary::-webkit-details-marker {display:none;}
+-.fhr-v2 .fhr-profile-section > summary {list-style:none;}
+-.fhr-v2 .fhr-portfolio-content {align-items:start;}
+-.fhr-v2 .fhr-portfolio .fhr-print {margin:10px 0 0;padding:8px 12px;border:1px solid var(--fhr-accent);border-radius:7px;background:#fff;color:var(--fhr-accent);cursor:pointer;}
+-.fhr-v2 .fhr-photo.fhr-sample-photo {display:block;}
+-.fhr-v2 .fhr-qual-degree,.fhr-v2 .fhr-qual-part {display:inline;}
+-.fhr-v2 .fhr-interest-tag,.fhr-v2 .fhr-tag-sep {display:inline;}
+-.fhr-v2 .fhr-academic-links a {display:inline-flex;align-items:center;gap:6px;}
+-.fhr-v2 .fhr-platform-mark {font-size:11px;font-weight:800;min-width:23px;height:23px;align-items:center;justify-content:center;color:white;background:#32566f;border-radius:50%;}
+-.fhr-v2 .fhr-platform-orcid {background:#467119;}
+-.fhr-v2 .fhr-platform-scholar {background:#245fbd;}
+-.fhr-v2 .fhr-platform-scopus {background:#a94e0c;}
+-.fhr-v2 .fhr-section-icon {width:24px;height:24px;align-items:center;justify-content:center;flex:none;border-radius:6px;background:#e9f1f8;color:#235587;font-size:15px;margin-inline-end:8px;}
+-.fhr-v2 .fhr-opt-shape-circle .fhr-identity .fhr-photo {border-radius:50%;aspect-ratio:1;}
+-.fhr-v2 .fhr-opt-shape-rounded .fhr-identity .fhr-photo {border-radius:10px;aspect-ratio:5/6;}
+-.fhr-v2 .fhr-opt-shape-square .fhr-identity .fhr-photo {border-radius:0;aspect-ratio:1;}
+-.fhr-v2 .fhr-portfolio.fhr-opt-header-solid .fhr-identity {background:#173b57;color:white;border-color:transparent;}
+-.fhr-v2 .fhr-portfolio.fhr-opt-header-gradient .fhr-identity {background:linear-gradient(125deg,#16344e,#245779);color:white;border-color:transparent;}
+-.fhr-v2 .fhr-portfolio:is(.fhr-opt-header-solid,.fhr-opt-header-gradient) .fhr-summary :is(h1,h2,p,.fhr-role) {color:white;}
+-.fhr-v2 .fhr-portfolio.fhr-opt-header-light .fhr-identity {background:#f2f7fb;color:#24364b;border:1px solid #dce4ed;}
+-.fhr-v2 .fhr-portfolio.fhr-opt-header-light .fhr-summary :is(h1,h2,p,.fhr-role) {color:#173b57;}
+-.fhr-v2 .fhr-opt-qualification-timeline .fhr-qual-list {list-style:none;padding:0 0 0 14px;border-inline-start:2px solid #c7d8e7;margin-inline-start:5px;}
+-.fhr-v2 .fhr-opt-qualification-timeline .fhr-qual-list li {position:relative;padding:6px 0 12px 5px;margin:0;}
+-.fhr-v2 .fhr-opt-qualification-timeline .fhr-qual-list li::before {content:"";position:absolute;inset-inline-start:-20px;top:12px;width:9px;height:9px;background:var(--fhr-accent);border:2px solid #fff;border-radius:50%;}
+-.fhr-v2 .fhr-opt-qualification-timeline .fhr-qual-degree,.fhr-v2 .fhr-opt-qualification-table .fhr-qual-degree {font-weight:700;display:block;color:#173b57;}
+-.fhr-v2 .fhr-opt-qualification-timeline .fhr-qual-degree + .fhr-qual-sep,.fhr-v2 .fhr-opt-qualification-table .fhr-qual-sep {display:none;}
+-.fhr-v2 .fhr-opt-qualification-table .fhr-qual-list {list-style:none;padding:0;}
+-.fhr-v2 .fhr-opt-qualification-table .fhr-qual-list li {display:grid;grid-template-columns:minmax(0,1fr);gap:3px;border-bottom:1px solid #dce4ed;padding:10px 6px;margin:0;}
+-.fhr-v2 .fhr-opt-qualification-table .fhr-qual-list li:nth-child(odd) {background:#f4f7fa;}
+-.fhr-v2 .fhr-opt-interests-tags .fhr-interest-list {display:flex;flex-wrap:wrap;gap:6px;}
+-.fhr-v2 .fhr-opt-interests-tags .fhr-interest-tag {display:inline-block;background:#eaf2f8;color:#173b57;border-radius:6px;padding:4px 9px;font-size:.9em;}
+-.fhr-v2 .fhr-opt-interests-tags .fhr-tag-sep {display:none;}
+-.fhr-v2 .fhr-opt-sections-single .fhr-portfolio-content {grid-template-columns:minmax(0,1fr)!important;}
+-.fhr-v2 .fhr-opt-sections-adaptive .fhr-portfolio-content {grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));}
+-.fhr-v2 .fhr-opt-highlights-text .fhr-highlight {border:0;background:transparent;padding:4px;}
+-.fhr-v2 .fhr-opt-highlights-text .fhr-highlight .fh-field {font-size:1em;font-weight:400;}
+-.fhr-v2 .fhr-opt-highlights-numbers .fhr-highlight-icon,.fhr-v2 .fhr-opt-highlights-text .fhr-highlight-icon {display:none!important;}
+-.fhr-v2 .fhr-highlight .fh-field {padding:0!important;border:0!important;font-size:clamp(15px,2vw,19px);font-weight:700;color:#173b57;}
+-.fhr-v2 .fhr-highlight .fh-field>span {font-size:12px;display:block;font-weight:600;color:#52677c;line-height:1.4;}
+-.fhr-v2 .fhr-highlight {min-width:0;display:flex;align-items:flex-start;gap:9px;background:#f4f8fc;border:1px solid #dce4ed;padding:12px;border-radius:9px;}
+-.fhr-v2 .fhr-highlight-icon {color:#235587;font-size:21px;line-height:1.3;flex:none;}
+-
+-@media(min-width:768px) {
+-.fhr-v2 :is(.fhr-full-desktop-modern_portfolio,.fhr-full-desktop-sidebar,.fhr-full-desktop-cv,.fhr-full-desktop-accordion,.fhr-quick-desktop-modern_portfolio,.fhr-quick-desktop-sidebar,.fhr-quick-desktop-cv,.fhr-quick-desktop-accordion) .fhr-identity .fhr-photo {width:min(38%,var(--fhr-profile-photo));}
+-.fhr-v2 :is(.fhr-full-desktop-modern_portfolio,.fhr-full-desktop-sidebar,.fhr-full-desktop-accordion,.fhr-quick-desktop-modern_portfolio,.fhr-quick-desktop-sidebar,.fhr-quick-desktop-accordion) .fhr-identity {background:linear-gradient(135deg,#173b57,#224f70);border:0;color:white;}
+-.fhr-v2 :is(.fhr-full-desktop-modern_portfolio,.fhr-full-desktop-sidebar,.fhr-full-desktop-accordion,.fhr-quick-desktop-modern_portfolio,.fhr-quick-desktop-sidebar,.fhr-quick-desktop-accordion) .fhr-summary :is(h1,h2,p,.fhr-role) {color:white;}
+-.fhr-v2 :is(.fhr-full-desktop-modern_portfolio,.fhr-full-desktop-sidebar,.fhr-full-desktop-accordion,.fhr-quick-desktop-modern_portfolio,.fhr-quick-desktop-sidebar,.fhr-quick-desktop-accordion) .fhr-highlights {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:8px;margin-top:10px;}
+-.fhr-v2 :is(.fhr-full-desktop-modern_portfolio,.fhr-full-desktop-sidebar,.fhr-full-desktop-accordion,.fhr-quick-desktop-modern_portfolio,.fhr-quick-desktop-sidebar,.fhr-quick-desktop-accordion) .fhr-portfolio-content :is(.fh-field-highest_qualification,.fh-field-total,.fh-field-teaching) {display:none;}
+-.fhr-v2 :is(.fhr-full-desktop-modern_portfolio,.fhr-full-desktop-sidebar,.fhr-full-desktop-accordion,.fhr-quick-desktop-modern_portfolio,.fhr-quick-desktop-sidebar,.fhr-quick-desktop-accordion) .fhr-highlight-only {display:none;}
+-.fhr-v2 :is(.fhr-full-desktop-modern_portfolio,.fhr-full-desktop-sidebar,.fhr-full-desktop-cv,.fhr-full-desktop-accordion,.fhr-quick-desktop-modern_portfolio,.fhr-quick-desktop-sidebar,.fhr-quick-desktop-cv,.fhr-quick-desktop-accordion).fhr-opt-section-icons .fhr-section-icon,.fhr-v2 :is(.fhr-full-desktop-modern_portfolio,.fhr-full-desktop-sidebar,.fhr-full-desktop-cv,.fhr-full-desktop-accordion,.fhr-quick-desktop-modern_portfolio,.fhr-quick-desktop-sidebar,.fhr-quick-desktop-cv,.fhr-quick-desktop-accordion).fhr-opt-platforms-icons .fhr-platform-mark {display:inline-flex;}
+-.fhr-v2 :is(.fhr-full-desktop-modern_portfolio,.fhr-quick-desktop-modern_portfolio).fhr-opt-sections-template .fhr-portfolio-content {grid-template-columns:repeat(2,minmax(0,1fr));}
+-.fhr-v2 :is(.fhr-full-desktop-modern_portfolio,.fhr-quick-desktop-modern_portfolio) .fhr-qual-section {grid-column:1/-1;}
+-.fhr-v2 :is(.fhr-full-desktop-modern_portfolio,.fhr-full-desktop-sidebar,.fhr-full-desktop-cv,.fhr-full-desktop-accordion,.fhr-quick-desktop-modern_portfolio,.fhr-quick-desktop-sidebar,.fhr-quick-desktop-cv,.fhr-quick-desktop-accordion) .fhr-profile-section h2 {display:flex;align-items:center;font-size:18px;margin-bottom:10px;}
+-.fhr-v2 :is(.fhr-full-desktop-modern_portfolio,.fhr-quick-desktop-modern_portfolio).fhr-opt-qualification-template .fhr-qual-list,.fhr-v2 :is(.fhr-full-desktop-sidebar,.fhr-quick-desktop-sidebar).fhr-opt-qualification-template .fhr-qual-list {list-style:none;padding:0 0 0 14px;border-inline-start:2px solid #c7d8e7;margin-inline-start:5px;}
+-.fhr-v2 :is(:is(.fhr-full-desktop-modern_portfolio,.fhr-quick-desktop-modern_portfolio),:is(.fhr-full-desktop-sidebar,.fhr-quick-desktop-sidebar)).fhr-opt-qualification-template .fhr-qual-list li {position:relative;padding:6px 0 12px 5px;margin:0;}
+-.fhr-v2 :is(:is(.fhr-full-desktop-modern_portfolio,.fhr-quick-desktop-modern_portfolio),:is(.fhr-full-desktop-sidebar,.fhr-quick-desktop-sidebar)).fhr-opt-qualification-template .fhr-qual-list li::before {content:"";position:absolute;inset-inline-start:-20px;top:12px;width:9px;height:9px;background:var(--fhr-accent);border:2px solid #fff;border-radius:50%;}
+-.fhr-v2 :is(:is(.fhr-full-desktop-modern_portfolio,.fhr-quick-desktop-modern_portfolio),:is(.fhr-full-desktop-sidebar,.fhr-quick-desktop-sidebar)).fhr-opt-qualification-template .fhr-qual-degree {font-weight:700;display:block;color:#173b57;}
+-.fhr-v2 :is(:is(.fhr-full-desktop-modern_portfolio,.fhr-quick-desktop-modern_portfolio),:is(.fhr-full-desktop-sidebar,.fhr-quick-desktop-sidebar)).fhr-opt-qualification-template .fhr-qual-degree + .fhr-qual-sep {display:none;}
+-.fhr-v2 :is(.fhr-full-desktop-modern_portfolio,.fhr-full-desktop-sidebar,.fhr-full-desktop-cv,.fhr-full-desktop-accordion,.fhr-quick-desktop-modern_portfolio,.fhr-quick-desktop-sidebar,.fhr-quick-desktop-cv,.fhr-quick-desktop-accordion).fhr-opt-interests-template .fhr-interest-list {display:flex;flex-wrap:wrap;gap:6px;}
+-.fhr-v2 :is(.fhr-full-desktop-modern_portfolio,.fhr-full-desktop-sidebar,.fhr-full-desktop-cv,.fhr-full-desktop-accordion,.fhr-quick-desktop-modern_portfolio,.fhr-quick-desktop-sidebar,.fhr-quick-desktop-cv,.fhr-quick-desktop-accordion).fhr-opt-interests-template .fhr-interest-tag {display:inline-block;background:#eaf2f8;color:#173b57;border-radius:6px;padding:4px 9px;font-size:.9em;}
+-.fhr-v2 :is(.fhr-full-desktop-modern_portfolio,.fhr-full-desktop-sidebar,.fhr-full-desktop-cv,.fhr-full-desktop-accordion,.fhr-quick-desktop-modern_portfolio,.fhr-quick-desktop-sidebar,.fhr-quick-desktop-cv,.fhr-quick-desktop-accordion).fhr-opt-interests-template .fhr-tag-sep {display:none;}
+-.fhr-v2 :is(.fhr-full-desktop-cv,.fhr-quick-desktop-cv) .fhr-identity {flex-direction:column;text-align:center;align-items:center;border:0;border-bottom:2px solid #dce4ed;border-radius:0;background:#fff;}
+-.fhr-v2 :is(.fhr-full-desktop-cv,.fhr-quick-desktop-cv) .fhr-portfolio-content {gap:0;}
+-.fhr-v2 :is(.fhr-full-desktop-cv,.fhr-quick-desktop-cv) .fhr-profile-section {border:0;border-bottom:1px solid #dce4ed;border-radius:0;}
+-.fhr-v2 :is(.fhr-full-desktop-accordion,.fhr-quick-desktop-accordion) .fhr-profile-section > summary {display:flex;align-items:center;gap:6px;color:var(--fhr-accent);font-weight:700;cursor:pointer;min-height:30px;}
+-.fhr-v2 :is(.fhr-full-desktop-accordion,.fhr-quick-desktop-accordion) .fhr-profile-section > summary::after {content:'+';margin-inline-start:auto;font-size:20px;}
+-.fhr-v2 :is(.fhr-full-desktop-accordion,.fhr-quick-desktop-accordion) .fhr-profile-section[open] > summary::after {content:'−';}
+-.fhr-v2 :is(.fhr-full-desktop-accordion,.fhr-quick-desktop-accordion) .fhr-profile-section > h2 {display:none;}
+-.fhr-v2 :is(.fhr-full-desktop-accordion,.fhr-quick-desktop-accordion) .fhr-profile-section[open] .fhr-section-body {padding-top:10px;}
+-.fhr-v2 :is(.fhr-card-desktop-feature) {border-top:4px solid var(--fhr-accent);}
+-.fhr-v2 :is(.fhr-card-desktop-feature) .fhr-identity {background:#173b57;border-radius:8px;padding:12px;align-items:center;}
+-.fhr-v2 :is(.fhr-card-desktop-feature) .fhr-summary :is(h2,p,.fhr-role) {color:white;}
+-.fhr-v2 :is(.fhr-card-desktop-feature) .fhr-card-fields .fh-field {background:#f4f8fc;padding:8px 10px;margin:5px 0;border-radius:6px;}
+-.fhr-v2 :is(.fhr-card-desktop-minimal) {box-shadow:none;border-radius:4px;padding:12px;border-width:1px;}
+-.fhr-v2 :is(.fhr-card-desktop-minimal) .fhr-identity .fhr-photo {width:min(35%,65px);}
+-.fhr-v2 :is(.fhr-card-desktop-minimal) .fhr-card-fields .fh-field {padding:4px 0;}
+-.fhr-v2 .fhr-full-desktop-sidebar {display:grid;grid-template-columns:minmax(220px,31%) minmax(0,1fr);align-items:start;gap:20px;}
+-.fhr-v2 .fhr-full-desktop-sidebar .fhr-profile-header {position:sticky;top:18px;}
+-.fhr-v2 :is(.fhr-full-desktop-sidebar,.fhr-quick-desktop-sidebar) .fhr-identity {flex-direction:column;align-items:center;text-align:center;}
+-.fhr-v2 :is(.fhr-full-desktop-sidebar,.fhr-quick-desktop-sidebar) .fhr-identity .fhr-photo {width:min(100%,var(--fhr-profile-photo));}
+-.fhr-v2 .fhr-full-desktop-sidebar .fhr-portfolio-content {margin-top:0;}
+-.fhr-v2 .fhr-full-desktop-sidebar .fhr-highlights {grid-template-columns:minmax(0,1fr);}
+-.fhr-v2 .fhr-opt-sections-two .fhr-portfolio-content {grid-template-columns:repeat(2,minmax(0,1fr));}
+-.fhr-v2 .fhr-opt-qualification-table .fhr-qual-list li {grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));}
+-}
+-
+-@media(max-width:767px) {
+-.fhr-v2 :is(.fhr-full-mobile-modern_portfolio,.fhr-full-mobile-sidebar,.fhr-full-mobile-cv,.fhr-full-mobile-accordion,.fhr-quick-mobile-modern_portfolio,.fhr-quick-mobile-sidebar,.fhr-quick-mobile-cv,.fhr-quick-mobile-accordion) .fhr-identity .fhr-photo {width:min(38%,var(--fhr-profile-photo-mobile));}
+-.fhr-v2 :is(.fhr-full-mobile-modern_portfolio,.fhr-full-mobile-sidebar,.fhr-full-mobile-accordion,.fhr-quick-mobile-modern_portfolio,.fhr-quick-mobile-sidebar,.fhr-quick-mobile-accordion) .fhr-identity {background:linear-gradient(135deg,#173b57,#224f70);border:0;color:white;}
+-.fhr-v2 :is(.fhr-full-mobile-modern_portfolio,.fhr-full-mobile-sidebar,.fhr-full-mobile-accordion,.fhr-quick-mobile-modern_portfolio,.fhr-quick-mobile-sidebar,.fhr-quick-mobile-accordion) .fhr-summary :is(h1,h2,p,.fhr-role) {color:white;}
+-.fhr-v2 :is(.fhr-full-mobile-modern_portfolio,.fhr-full-mobile-sidebar,.fhr-full-mobile-accordion,.fhr-quick-mobile-modern_portfolio,.fhr-quick-mobile-sidebar,.fhr-quick-mobile-accordion) .fhr-highlights {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:10px;}
+-.fhr-v2 :is(.fhr-full-mobile-modern_portfolio,.fhr-full-mobile-sidebar,.fhr-full-mobile-accordion,.fhr-quick-mobile-modern_portfolio,.fhr-quick-mobile-sidebar,.fhr-quick-mobile-accordion) .fhr-portfolio-content :is(.fh-field-highest_qualification,.fh-field-total,.fh-field-teaching) {display:none;}
+-.fhr-v2 :is(.fhr-full-mobile-modern_portfolio,.fhr-full-mobile-sidebar,.fhr-full-mobile-accordion,.fhr-quick-mobile-modern_portfolio,.fhr-quick-mobile-sidebar,.fhr-quick-mobile-accordion) .fhr-highlight-only {display:none;}
+-.fhr-v2 :is(.fhr-full-mobile-modern_portfolio,.fhr-full-mobile-sidebar,.fhr-full-mobile-cv,.fhr-full-mobile-accordion,.fhr-quick-mobile-modern_portfolio,.fhr-quick-mobile-sidebar,.fhr-quick-mobile-cv,.fhr-quick-mobile-accordion).fhr-opt-section-icons .fhr-section-icon,.fhr-v2 :is(.fhr-full-mobile-modern_portfolio,.fhr-full-mobile-sidebar,.fhr-full-mobile-cv,.fhr-full-mobile-accordion,.fhr-quick-mobile-modern_portfolio,.fhr-quick-mobile-sidebar,.fhr-quick-mobile-cv,.fhr-quick-mobile-accordion).fhr-opt-platforms-icons .fhr-platform-mark {display:inline-flex;}
+-.fhr-v2 :is(.fhr-full-mobile-modern_portfolio,.fhr-quick-mobile-modern_portfolio).fhr-opt-sections-template .fhr-portfolio-content {grid-template-columns:repeat(1,minmax(0,1fr));}
+-.fhr-v2 :is(.fhr-full-mobile-modern_portfolio,.fhr-quick-mobile-modern_portfolio) .fhr-qual-section {grid-column:1/-1;}
+-.fhr-v2 :is(.fhr-full-mobile-modern_portfolio,.fhr-full-mobile-sidebar,.fhr-full-mobile-cv,.fhr-full-mobile-accordion,.fhr-quick-mobile-modern_portfolio,.fhr-quick-mobile-sidebar,.fhr-quick-mobile-cv,.fhr-quick-mobile-accordion) .fhr-profile-section h2 {display:flex;align-items:center;font-size:18px;margin-bottom:10px;}
+-.fhr-v2 :is(.fhr-full-mobile-modern_portfolio,.fhr-quick-mobile-modern_portfolio).fhr-opt-qualification-template .fhr-qual-list,.fhr-v2 :is(.fhr-full-mobile-sidebar,.fhr-quick-mobile-sidebar).fhr-opt-qualification-template .fhr-qual-list {list-style:none;padding:0 0 0 14px;border-inline-start:2px solid #c7d8e7;margin-inline-start:5px;}
+-.fhr-v2 :is(:is(.fhr-full-mobile-modern_portfolio,.fhr-quick-mobile-modern_portfolio),:is(.fhr-full-mobile-sidebar,.fhr-quick-mobile-sidebar)).fhr-opt-qualification-template .fhr-qual-list li {position:relative;padding:6px 0 12px 5px;margin:0;}
+-.fhr-v2 :is(:is(.fhr-full-mobile-modern_portfolio,.fhr-quick-mobile-modern_portfolio),:is(.fhr-full-mobile-sidebar,.fhr-quick-mobile-sidebar)).fhr-opt-qualification-template .fhr-qual-list li::before {content:"";position:absolute;inset-inline-start:-20px;top:12px;width:9px;height:9px;background:var(--fhr-accent);border:2px solid #fff;border-radius:50%;}
+-.fhr-v2 :is(:is(.fhr-full-mobile-modern_portfolio,.fhr-quick-mobile-modern_portfolio),:is(.fhr-full-mobile-sidebar,.fhr-quick-mobile-sidebar)).fhr-opt-qualification-template .fhr-qual-degree {font-weight:700;display:block;color:#173b57;}
+-.fhr-v2 :is(:is(.fhr-full-mobile-modern_portfolio,.fhr-quick-mobile-modern_portfolio),:is(.fhr-full-mobile-sidebar,.fhr-quick-mobile-sidebar)).fhr-opt-qualification-template .fhr-qual-degree + .fhr-qual-sep {display:none;}
+-.fhr-v2 :is(.fhr-full-mobile-modern_portfolio,.fhr-full-mobile-sidebar,.fhr-full-mobile-cv,.fhr-full-mobile-accordion,.fhr-quick-mobile-modern_portfolio,.fhr-quick-mobile-sidebar,.fhr-quick-mobile-cv,.fhr-quick-mobile-accordion).fhr-opt-interests-template .fhr-interest-list {display:flex;flex-wrap:wrap;gap:6px;}
+-.fhr-v2 :is(.fhr-full-mobile-modern_portfolio,.fhr-full-mobile-sidebar,.fhr-full-mobile-cv,.fhr-full-mobile-accordion,.fhr-quick-mobile-modern_portfolio,.fhr-quick-mobile-sidebar,.fhr-quick-mobile-cv,.fhr-quick-mobile-accordion).fhr-opt-interests-template .fhr-interest-tag {display:inline-block;background:#eaf2f8;color:#173b57;border-radius:6px;padding:4px 9px;font-size:.9em;}
+-.fhr-v2 :is(.fhr-full-mobile-modern_portfolio,.fhr-full-mobile-sidebar,.fhr-full-mobile-cv,.fhr-full-mobile-accordion,.fhr-quick-mobile-modern_portfolio,.fhr-quick-mobile-sidebar,.fhr-quick-mobile-cv,.fhr-quick-mobile-accordion).fhr-opt-interests-template .fhr-tag-sep {display:none;}
+-.fhr-v2 :is(.fhr-full-mobile-cv,.fhr-quick-mobile-cv) .fhr-identity {flex-direction:column;text-align:center;align-items:center;border:0;border-bottom:2px solid #dce4ed;border-radius:0;background:#fff;}
+-.fhr-v2 :is(.fhr-full-mobile-cv,.fhr-quick-mobile-cv) .fhr-portfolio-content {gap:0;}
+-.fhr-v2 :is(.fhr-full-mobile-cv,.fhr-quick-mobile-cv) .fhr-profile-section {border:0;border-bottom:1px solid #dce4ed;border-radius:0;}
+-.fhr-v2 :is(.fhr-full-mobile-accordion,.fhr-quick-mobile-accordion) .fhr-profile-section > summary {display:flex;align-items:center;gap:6px;color:var(--fhr-accent);font-weight:700;cursor:pointer;min-height:30px;}
+-.fhr-v2 :is(.fhr-full-mobile-accordion,.fhr-quick-mobile-accordion) .fhr-profile-section > summary::after {content:'+';margin-inline-start:auto;font-size:20px;}
+-.fhr-v2 :is(.fhr-full-mobile-accordion,.fhr-quick-mobile-accordion) .fhr-profile-section[open] > summary::after {content:'−';}
+-.fhr-v2 :is(.fhr-full-mobile-accordion,.fhr-quick-mobile-accordion) .fhr-profile-section > h2 {display:none;}
+-.fhr-v2 :is(.fhr-full-mobile-accordion,.fhr-quick-mobile-accordion) .fhr-profile-section[open] .fhr-section-body {padding-top:10px;}
+-.fhr-v2 :is(.fhr-card-mobile-feature) {border-top:4px solid var(--fhr-accent);}
+-.fhr-v2 :is(.fhr-card-mobile-feature) .fhr-identity {background:#173b57;border-radius:8px;padding:12px;align-items:center;}
+-.fhr-v2 :is(.fhr-card-mobile-feature) .fhr-summary :is(h2,p,.fhr-role) {color:white;}
+-.fhr-v2 :is(.fhr-card-mobile-feature) .fhr-card-fields .fh-field {background:#f4f8fc;padding:8px 10px;margin:5px 0;border-radius:6px;}
+-.fhr-v2 :is(.fhr-card-mobile-minimal) {box-shadow:none;border-radius:4px;padding:12px;border-width:1px;}
+-.fhr-v2 :is(.fhr-card-mobile-minimal) .fhr-identity .fhr-photo {width:min(35%,65px);}
+-.fhr-v2 :is(.fhr-card-mobile-minimal) .fhr-card-fields .fh-field {padding:4px 0;}
+-.fhr-v2 :is(.fhr-full-mobile-modern_portfolio,.fhr-full-mobile-sidebar,.fhr-full-mobile-cv,.fhr-full-mobile-accordion,.fhr-quick-mobile-modern_portfolio,.fhr-quick-mobile-sidebar,.fhr-quick-mobile-cv,.fhr-quick-mobile-accordion) .fhr-identity {flex-direction:column;align-items:center;text-align:center;}
+-.fhr-v2 :is(.fhr-full-mobile-modern_portfolio,.fhr-full-mobile-sidebar,.fhr-full-mobile-cv,.fhr-full-mobile-accordion,.fhr-quick-mobile-modern_portfolio,.fhr-quick-mobile-sidebar,.fhr-quick-mobile-cv,.fhr-quick-mobile-accordion) .fhr-identity .fhr-photo {width:min(100%,var(--fhr-profile-photo-mobile));}
+-.fhr-v2 .fhr-portfolio .fhr-portfolio-content {grid-template-columns:minmax(0,1fr);}
+-}
+-/* Explicit settings have higher specificity than template presets. */
+-.fhr-v2 .fhr-portfolio.fhr-opt-header-solid .fhr-profile-header .fhr-identity {background:#173b57;color:white;border-color:transparent;}
+-.fhr-v2 .fhr-portfolio.fhr-opt-header-gradient .fhr-profile-header .fhr-identity {background:linear-gradient(125deg,#16344e,#245779);color:white;border-color:transparent;}
+-.fhr-v2 .fhr-portfolio.fhr-opt-header-light .fhr-profile-header .fhr-identity {background:#f2f7fb;color:#24364b;border:1px solid #dce4ed;}
+-.fhr-v2 .fhr-portfolio.fhr-opt-header-light .fhr-profile-header .fhr-summary :is(h1,h2,p,.fhr-role) {color:#173b57;}
+-.fhr-v2 .fhr-opt-shape-circle .fhr-profile-header .fhr-identity .fhr-photo,.fhr-v2 .fhr-card.fhr-opt-shape-circle .fhr-identity .fhr-photo {border-radius:50%;aspect-ratio:1;}
+-.fhr-v2 .fhr-opt-shape-rounded .fhr-profile-header .fhr-identity .fhr-photo,.fhr-v2 .fhr-card.fhr-opt-shape-rounded .fhr-identity .fhr-photo {border-radius:10px;aspect-ratio:5/6;}
+-.fhr-v2 .fhr-opt-shape-square .fhr-profile-header .fhr-identity .fhr-photo,.fhr-v2 .fhr-card.fhr-opt-shape-square .fhr-identity .fhr-photo {border-radius:0;aspect-ratio:1;}
+-@media print {
+- .fhr-v2 .fhr-print,.fhr-v2 .fhr-back {display:none!important;}
+- .fhr-v2 .fhr-portfolio {display:block!important;max-width:none;margin:0;}
+- .fhr-v2 .fhr-profile-header {position:static!important;}
+- .fhr-v2 .fhr-profile-section {break-inside:avoid;}
+- .fhr-v2 .fhr-portfolio .fhr-identity {background:#fff!important;color:#000!important;border:1px solid #ddd!important;}
+- .fhr-v2 .fhr-portfolio .fhr-summary :is(h1,h2,p,.fhr-role) {color:#000!important;}
+-}
+-@media (min-width:768px) {.fhr-v2 .fhr-quick-desktop-modern_portfolio.fhr-opt-sections-template .fhr-portfolio-content {grid-template-columns:minmax(0,1fr);}}
+-@media(min-width:768px) {
+- .fhr-v2 .fhr-quick-desktop-sidebar {display:grid;grid-template-columns:minmax(130px,33%) minmax(0,1fr);align-items:start;gap:12px;}
+- .fhr-v2 .fhr-quick-desktop-sidebar .fhr-portfolio-content {margin-top:0;}
+- .fhr-v2 .fhr-quick-desktop-sidebar .fhr-highlights {grid-template-columns:minmax(0,1fr);}
+- .fhr-v2 .fhr-quick-desktop-sidebar .fhr-highlight {padding:9px;}
+-}
+--- a/assets/review.css
++++ b/assets/review.css
+@@ -46,7 +46,7 @@
+   margin-top: 18px;
+ }
+ .fhr label,
+-.fhr .fh-field > span {
++.fhr .fh-field span {
+   display: block;
+   font-size: 13px;
+   font-weight: 650;
+--- a/assets/review.js
++++ b/assets/review.js
+@@ -62,25 +62,3 @@
+     if (content) content.scrollTop = 0;
+   });
+ })();
+-// Profile accordions share one set of sections. Restore expanded content in non-accordion layouts.
+-(() => {
+-  const media=window.matchMedia('(max-width:767px)');
+-  const portfolios=Array.from(document.querySelectorAll('.fhr-v2 .fhr-portfolio'));
+-  function deviceChanged(){
+-    for(const profile of portfolios){
+-      const view=profile.classList.contains('fhr-full')?'full':'quick';
+-      const accordion=profile.classList.contains('fhr-'+view+'-'+(media.matches?'mobile':'desktop')+'-accordion');
+-      for(const section of profile.querySelectorAll('details.fhr-profile-section')) section.open=!accordion;
+-    }
+-  }
+-  deviceChanged();
+-  if(media.addEventListener) media.addEventListener('change',deviceChanged); else media.addListener(deviceChanged);
+-  document.addEventListener('click',e=>{
+-    if(e.target.closest('[data-fhr-print]')){
+-      const details=Array.from(document.querySelectorAll('.fhr-full details.fhr-profile-section'));
+-      const states=details.map(d=>d.open);details.forEach(d=>d.open=true);
+-      window.addEventListener('afterprint',()=>details.forEach((d,i)=>d.open=states[i]),{once:true});
+-      window.print();
+-    }
+-  });
+-})();
+--- a/facultyhub.php
++++ b/facultyhub.php
+@@ -4,7 +4,7 @@
+  * Plugin Name: FacultyHub
+  * Description: Faculty management, academic portfolios and responsive directories.
+  * Update URI: https://github.com/sunnymac/facultyhub-wordpress
+- * Version: 0.9.7-beta
++ * Version: 0.9.6-beta
+  * Requires at least: 6.6.2
+  * Requires PHP: 7.4.33
+  * Author: Sanjay Makwana
+@@ -18,7 +18,7 @@
+ if (!defined('ABSPATH')) {
+     exit;
+ }
+-const VERSION = '0.9.7-beta';
++const VERSION = '0.9.6-beta';
+ define('FACULTYHUB_FILE', __FILE__);
+ foreach (['includes/Core','modules/Experience','modules/Faculty','modules/Visibility','modules/Research','modules/Design','modules/PublicView','modules/Admin','modules/Workbook','modules/Data','modules/Review','modules/Directory','modules/DirectoryDesign','modules/VisibilityAdmin','integrations/Editor'] as $file) {
+     require_once __DIR__."/$file.php";
+--- a/modules/Admin.php
++++ b/modules/Admin.php
+@@ -237,7 +237,7 @@
+     guard();
+     $page = sanitize_key($_GET['page'] ?? 'facultyhub');
+     $cfg = config();
+-    echo '<div class="wrap fh-admin"><h1>FacultyHub <span class="fh-version">0.9.7 beta · Visual Template Library</span></h1>';
++    echo '<div class="wrap fh-admin"><h1>FacultyHub <span class="fh-version">0.9.6 beta · Faculty Display Settings</span></h1>';
+     if (isset($_GET['fh_notice'])) {
+         echo '<div class="notice notice-info is-dismissible"><p>'.esc_html(txt(wp_unslash($_GET['fh_notice']))).'</p></div>';
+     }
+--- a/modules/DirectoryDesign.php
++++ b/modules/DirectoryDesign.php
+@@ -7,13 +7,12 @@
+     return ['highest_qualification'=>'Highest qualification'] + fields();
+ }
+ function directory_templates($view) {
+-    return $view === 'card' ? ['horizontal'=>'Horizontal portrait','vertical'=>'Classic vertical','modern'=>'Modern academic card','compact'=>'Compact list','feature'=>'Academic highlight card','minimal'=>'Minimal directory card'] : ['classic'=>'Classic stacked','horizontal'=>'Horizontal header','academic'=>'Academic portfolio','compact'=>'Compact summary','modern_portfolio'=>$view==='quick'?'Modern summary':'Modern Academic','sidebar'=>'Professional Sidebar','cv'=>'Minimal Academic CV','accordion'=>'Compact Accordion'];
++    return $view === 'card' ? ['horizontal'=>'Horizontal portrait','vertical'=>'Classic vertical','modern'=>'Modern academic card','compact'=>'Compact list'] : ['classic'=>'Classic stacked','horizontal'=>'Horizontal header','academic'=>'Academic portfolio','compact'=>'Compact summary'];
+ }
+ function directory_design_defaults() {
+     return [
+         'expanded'=>false, 'full_all'=>true, 'format'=>'ym', 'desktop_columns'=>3, 'tablet_columns'=>2, 'mobile_columns'=>1,
+         'accent'=>'#195b98', 'radius'=>12, 'photo'=>80, 'gap'=>18, 'padding'=>18,
+-        'visual'=>['header'=>'template','shape'=>'template','desktop_photo'=>120,'mobile_photo'=>100,'highlights'=>'icons','qualification'=>'template','interests'=>'template','sections'=>'template','platforms'=>'icons','section_icons'=>true,'print'=>false],
+         'card'=>['desktop'=>'horizontal','mobile'=>'horizontal','fields'=>['photo','designation','department','highest_qualification','total']],
+         'quick'=>['desktop'=>'horizontal','mobile'=>'classic','fields'=>['photo','designation','department','highest_qualification','total','teaching','industry','interests','email']],
+         'full'=>['desktop'=>'academic','mobile'=>'classic','fields'=>array_keys(directory_fields())],
+@@ -28,12 +27,6 @@
+         $p[$key]=max($min,min($max,absint($raw[$key] ?? $p[$key])));
+     }
+     $p['accent']=sanitize_hex_color($raw['accent'] ?? '') ?: $p['accent'];
+-    $visual=is_array($raw['visual']??null)?$raw['visual']:[];
+-    foreach (['header'=>['template','solid','gradient','light'],'shape'=>['template','circle','rounded','square'],'highlights'=>['icons','numbers','text'],'qualification'=>['template','timeline','table','list'],'interests'=>['template','tags','plain'],'sections'=>['template','single','two','adaptive'],'platforms'=>['icons','text']] as $k=>$values) {
+-        if(in_array($visual[$k]??null,$values,true)) $p['visual'][$k]=$visual[$k];
+-    }
+-    foreach(['desktop_photo','mobile_photo'] as $k) $p['visual'][$k]=max(60,min(180,absint($visual[$k]??$p['visual'][$k])));
+-    foreach(['section_icons','print'] as $k) if(isset($visual['present']) || array_key_exists($k,$visual)) $p['visual'][$k]=!empty($visual[$k]);
+     foreach (['card','quick','full'] as $view) {
+         $v = is_array($raw[$view] ?? null) ? $raw[$view] : [];
+         foreach (['desktop','mobile'] as $device) {
+@@ -184,52 +177,6 @@
+ function directory_recommended_fields($view) {
+     return directory_design_defaults()[$view]['fields'];
+ }
+-// Fictional sample data never reads or writes faculty records.
+-function directory_sample_data() {
+-    return ['name'=>'Dr. Alex Morgan','photo'=>true,'designation'=>'Associate Professor','department'=>'Computer Engineering','highest_qualification'=>'PhD (Computer Science)','total'=>'≈ 12 years 6 months','teaching'=>'≈ 10 years 6 months','industry'=>'2 years','qualification'=>"PhD · Example University · Computer Science · 2021\nM.Tech · Example Institute · Computing · 2015\nB.E. · Example College · Engineering · 2012",'interests'=>'Artificial Intelligence, Data Science, Cybersecurity','subjects'=>'Machine Learning, Python Programming','responsibilities'=>'Research coordinator','email'=>'faculty@example.invalid','phone'=>'123','links'=>['orcid'=>'#','scholar'=>'#','scopus'=>'#'],'url'=>'#','bio'=>'Example academic profile. This information is fictional.'];
+-}
+-function directory_template_thumbnail($key,$view) {
+-    // Schematic, not a screenshot; actual renderer preview appears below.
+-    $dark=in_array($key,['academic','modern_portfolio','sidebar','accordion','feature'],true);
+-    $vertical=in_array($key,['vertical','modern','classic','cv'],true);
+-    $small=$view==='card';
+-    $s='<svg viewBox="0 0 180 108" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="178" height="106" rx="6" fill="#f5f7fa" stroke="#cbd5e1"/>';
+-    if($key==='compact' && $view==='card') return $s.'<rect x="8" y="18" width="164" height="72" rx="5" fill="white" stroke="#dce4ed"/><rect x="15" y="26" width="28" height="34" rx="3" fill="#acc1d4"/><path d="M50 30h91M50 40h76M50 49h57M50 60h83" stroke="#416d91" stroke-width="4"/><rect x="15" y="70" width="70" height="12" rx="3" fill="#195b98"/><rect x="92" y="70" width="70" height="12" rx="3" fill="white" stroke="#195b98"/></svg>';
+-    if($key==='minimal') return $s.'<rect x="8" y="7" width="164" height="94" fill="white" stroke="#a4b6c6"/><rect x="15" y="14" width="25" height="30" fill="#acc1d4"/><path d="M47 20h95M47 32h64M15 55h110M15 66h87" stroke="#416d91" stroke-width="4"/><path d="M15 82h150" stroke="#ccd8e4"/><path d="M20 90h45M90 90h45" stroke="#195b98" stroke-width="3"/></svg>';
+-    if($key==='sidebar') return $s.'<rect x="7" y="7" width="53" height="94" rx="4" fill="#173b57"/><circle cx="33" cy="27" r="12" fill="#a9c4d7"/><path d="M17 47h33M17 56h27M17 66h33" stroke="#d9e7ef" stroke-width="4"/><rect x="67" y="7" width="106" height="29" rx="4" fill="white" stroke="#dce4ed"/><rect x="67" y="41" width="106" height="29" rx="4" fill="white" stroke="#dce4ed"/><rect x="67" y="75" width="106" height="26" rx="4" fill="white" stroke="#dce4ed"/><path d="M76 16h67M76 25h83M76 50h72M76 59h54M76 84h73M76 92h63" stroke="#8aa5bb" stroke-width="4"/></svg>';
+-    $bg=$dark?'#173b57':'#ffffff';$ink=$dark?'#e2eef7':'#30516c';
+-    $s.='<rect x="7" y="7" width="166" height="'.($vertical?54:42).'" rx="4" fill="'.$bg.'" stroke="#dce4ed"/>';
+-    if($vertical) $s.='<circle cx="90" cy="23" r="12" fill="#acc1d4"/><path d="M53 42h74M65 51h50" stroke="'.$ink.'" stroke-width="4"/>';
+-    else $s.='<rect x="14" y="13" width="28" height="30" rx="4" fill="#acc1d4"/><path d="M50 19h92M50 29h70M50 38h58" stroke="'.$ink.'" stroke-width="4"/>';
+-    if($key==='modern_portfolio'||$key==='feature') $s.='<rect x="7" y="54" width="80" height="18" rx="3" fill="#d8e6f2"/><rect x="93" y="54" width="80" height="18" rx="3" fill="#d8e6f2"/><path d="M20 63h52M106 63h52" stroke="#416d91" stroke-width="4"/><rect x="7" y="77" width="166" height="24" rx="3" fill="white" stroke="#dce4ed"/><path d="M16 85h71M16 94h132" stroke="#9eb2c4" stroke-width="3"/>';
+-    elseif($key==='accordion') {foreach([54,70,86] as $y)$s.='<rect x="7" y="'.$y.'" width="166" height="13" rx="3" fill="white" stroke="#dce4ed"/><path d="M15 '.($y+7).'h85" stroke="#416d91" stroke-width="3"/><path d="M158 '.($y+5).'l4 4 4 -4" stroke="#416d91" fill="none"/>';}
+-    elseif($small) $s.='<path d="M16 69h92M16 78h71" stroke="#8aa5bb" stroke-width="4"/><rect x="16" y="87" width="69" height="12" rx="3" fill="#195b98"/><rect x="91" y="87" width="69" height="12" rx="3" fill="white" stroke="#195b98"/>';
+-    elseif($key==='academic') $s.='<rect x="7" y="54" width="166" height="20" rx="3" fill="white" stroke="#dce4ed"/><rect x="7" y="79" width="80" height="22" rx="3" fill="white" stroke="#dce4ed"/><rect x="93" y="79" width="80" height="22" rx="3" fill="white" stroke="#dce4ed"/><path d="M15 63h106M15 88h51M101 88h51" stroke="#8aa5bb" stroke-width="4"/>';
+-    else $s.='<path d="M15 70h148M15 84h148M15 98h148" stroke="#d2dce6"/><path d="M16 66h45M76 66h74M16 80h45M76 80h74M16 94h45M76 94h74" stroke="#8aa5bb" stroke-width="3"/>';
+-    return $s.'</svg>';
+-}
+-function directory_template_gallery($p,$view,$title) {
+-    echo '<details class="fh-template-box fh-template-gallery" data-fh-gallery="'.esc_attr($view).'"'.($view==='full'?' open':'').'><summary><strong>'.esc_html($title).'</strong></summary><input type="hidden" name="'.$view.'[present]" value="1">';
+-    echo '<div class="fh-gallery-tabs" role="group" aria-label="Choose preview device"><button type="button" class="button" data-fh-device="desktop" aria-pressed="true">Desktop / tablet</button> <button type="button" class="button" data-fh-device="mobile" aria-pressed="false">Mobile</button></div>';
+-    foreach(['desktop'=>'Desktop / tablet','mobile'=>'Mobile (below 768 px)'] as $device=>$label) {
+-        echo '<fieldset class="fh-gallery-device" data-fh-device-panel="'.$device.'"><legend>'.esc_html($label).'</legend><div class="fh-template-options">';
+-        foreach(directory_templates($view) as $key=>$name) {
+-            echo '<label class="fh-template-option"><input type="radio" name="'.$view.'['.$device.']" value="'.esc_attr($key).'" '.checked($p[$view][$device],$key,false).'>'.directory_template_thumbnail($key,$view).'<span>'.esc_html($name).'</span></label>';
+-        }
+-        echo '</div></fieldset>';
+-    }
+-    echo '<p class="description"><strong>Sample preview — fictional data.</strong> Choose a thumbnail to preview the layout. Sample content and experience values are fictional; appearance changes are previewed here. The faculty preview below uses actual field permissions and display format. No changes go live until saved.</p><div class="fh-gallery-preview"><iframe title="'.esc_attr($title.' sample template preview').'" sandbox="" loading="lazy"></iframe></div>';
+-    // Reuse the public renderer, with a local placeholder portrait and no external URLs.
+-    foreach(directory_templates($view) as $key=>$name) {
+-        $sample=$p; $sample[$view]['desktop']=$key; $sample[$view]['mobile']=$key; $sample[$view]['fields']= $view==='card'?['photo','designation','department','highest_qualification','total']:array_values(array_intersect(array_keys(directory_sample_data()),array_keys(directory_fields()))); $sample['full_all']=false;
+-        $d=directory_sample_data(); if($view==='quick') unset($d['qualification'],$d['bio']);
+-        echo '<template data-fh-sample="'.esc_attr($key).'"><main class="fhr fhr-v2" style="'.esc_attr(directory_style($sample).($view==='quick'?';max-width:640px':'')).'">';
+-        if($view==='card') {echo '<div class="fhr-grid fhr-preview-grid">';directory_card(0,$d,[],$sample,false);echo '</div>';}
+-        else directory_profile_content(0,$d,$sample,$view);
+-        echo '</main></template>';
+-    }
+-    echo '</details>';
+-}
+ function directory_design_admin() {
+     $p=directory_design(); $cfg=config();
+     section('Faculty display settings','Manage global permissions, field selection and device templates in one place. Department and individual privacy exceptions still take precedence.');
+@@ -237,10 +184,10 @@
+     echo '<p><a class="button" href="'.esc_url(admin_link('fh-controls')).'">Department exceptions &amp; faculty diagnostics</a> <a class="button" href="'.esc_url(admin_link('fh-design',['legacy'=>1])).'">Advanced: legacy shortcode presets</a></p>';
+     open_form('directory_design','fh-design');
+     echo '<input type="hidden" name="matrix_token" value="'.esc_attr(visibility_matrix_token($cfg,'')).'">';
+-    echo '<nav class="fh-studio-nav" aria-label="Design Studio sections"><a href="#fh-studio-fields">Field display</a><a href="#fh-studio-templates">Visual templates</a><a href="#fh-studio-appearance">Appearance</a><a href="#fh-studio-preview">Faculty preview</a><a href="#fh-studio-save">Save settings</a></nav><h3>1. Publication mode</h3>';
++    echo '<h3>1. Publication mode</h3>';
+     dropdown('expanded','Public directory mode',$p['expanded']?'1':'0',['1'=>'Selected public fields (recommended)','0'=>'Basic only (restrict expanded information)']);
+     echo '<p class="description">Selected public fields permits the choices in the table below. Unverified experience, unapproved research works, private fields and migration evidence remain protected.</p>';
+-    echo '<h3 id="fh-studio-fields">2. What should appear?</h3><p>One row per field. Allow means eligible for publication; a check in a view includes it when data and privacy rules permit. Name is always shown.</p>';
++    echo '<h3>2. What should appear?</h3><p>One row per field. Allow means eligible for publication; a check in a view includes it when data and privacy rules permit. Name is always shown.</p>';
+     tick('full_all','Full profile: automatically include every populated, permitted public field',$p['full_all']);
+     echo '<div class="fh-display-tools"><button type="button" class="button" data-fh-recommended>Use recommended field selection</button> <button type="button" class="button" data-fh-order-toggle aria-expanded="false">Show field order</button> <button type="button" class="button" data-fh-global-exp="allow">Allow all experience</button> <button type="button" class="button" data-fh-global-exp="hide">Hide all experience</button></div>';
+     echo '<p class="description">Recommended selection changes view checkboxes only; no privacy or faculty records are changed. Order numbers are optional; identity fields remain in the header.</p>';
+@@ -263,27 +210,26 @@
+         echo '</tr>';
+     }
+     echo '</tbody></table></div>';
+-    echo '<h3 id="fh-studio-templates">3. Visual templates</h3><p>Open a view, choose Desktop or Mobile, then click a visual template. The fictional preview changes immediately, before saving.</p><div class="fh-template-grid fh-template-library">';
+-    foreach (['card'=>'Directory card','quick'=>'Quick view','full'=>'Full profile'] as $view=>$title) directory_template_gallery($p,$view,$title);
+-    echo '</div><details id="fh-studio-appearance" class="fh-panel"><summary><strong>Appearance and spacing</strong></summary><div class="fh-form-grid">';
++    echo '<h3>3. Visual templates</h3><div class="fh-template-grid">';
++    foreach (['card'=>'Directory card','quick'=>'Quick view','full'=>'Full profile'] as $view=>$title) {
++        echo '<div class="fh-template-box"><h4>'.esc_html($title).'</h4><input type="hidden" name="'.$view.'[present]" value="1">';
++        foreach (['desktop'=>'Desktop / tablet','mobile'=>'Mobile (below 768 px)'] as $device=>$label) { dropdown($view.'['.$device.']',$label,$p[$view][$device],directory_templates($view)); }
++        echo '</div>';
++    }
++    echo '</div><details class="fh-panel"><summary><strong>Appearance and spacing</strong></summary><div class="fh-form-grid">';
+     dropdown('format','Experience format',$p['format'],['ym'=>'Years and months','years'=>'Completed years','detail'=>'Years months days','decimal'=>'Decimal','compact'=>'Compact','plus'=>'Years+']);
+     foreach (['desktop_columns'=>'Desktop columns','tablet_columns'=>'Tablet columns','mobile_columns'=>'Mobile columns','radius'=>'Corner radius','photo'=>'Card portrait size','gap'=>'Card gap','padding'=>'Card padding'] as $key=>$label) { field($key,$label,$p[$key],'number'); }
+-    field('accent','Accent color',$p['accent'],'color'); echo '</div><h4>Portfolio appearance</h4><p class="description">Template defaults preserve the existing styles. Explicit choices override template styling; highlights apply to new portfolio templates.</p><input type="hidden" name="visual[present]" value="1"><div class="fh-form-grid">';
+-    foreach(['header'=>['Header background',['template'=>'Template default','solid'=>'Dark solid','gradient'=>'Dark gradient','light'=>'Light']],'shape'=>['Photograph shape',['template'=>'Template default','circle'=>'Circle','rounded'=>'Rounded rectangle','square'=>'Square']],'highlights'=>['Experience highlights',['icons'=>'Icon and value','numbers'=>'Value and label','text'=>'Plain text']],'qualification'=>['Qualification layout',['template'=>'Template default','timeline'=>'Timeline','table'=>'Structured rows','list'=>'List']],'interests'=>['Research interests',['template'=>'Template default','tags'=>'Tags','plain'=>'Plain text']],'sections'=>['Section layout',['template'=>'Template default','single'=>'Single column','two'=>'Two columns on desktop','adaptive'=>'Adaptive grid']],'platforms'=>['Academic links',['icons'=>'Platform initials','text'=>'Text only']]] as $k=>[$label,$opts]) dropdown('visual['.$k.']',$label,$p['visual'][$k],$opts);
+-    field('visual[desktop_photo]','New portfolio portrait size — desktop',$p['visual']['desktop_photo'],'number');field('visual[mobile_photo]','New portfolio portrait size — mobile',$p['visual']['mobile_photo'],'number');
+-    tick('visual[section_icons]','Show section icons on new portfolio templates',$p['visual']['section_icons']);tick('visual[print]','Enable print profile button',$p['visual']['print']);echo '</div></details>';
++    field('accent','Accent color',$p['accent'],'color'); echo '</div></details>';
+     $plan=get_option('fh_directory',[]); $choices=[];
+     foreach (records('fh_faculty','publish') as $post) { if (is_public($post) && (!$plan || in_array($post->ID,$plan['ids'],true))) { $choices[$post->ID]=$post->post_title; } }
+     if ($choices) {
+         $member=absint($_GET['faculty']??0); if (!isset($choices[$member])) { $member=array_key_first($choices); }
+-        echo '<h3 id="fh-studio-preview">4. Preview and diagnose</h3><p class="description">Administrator-only preview of unsaved choices. Department and individual restrictions remain. No changes are published until you save.</p><div class="fh-form-grid">';
++        echo '<h3>4. Preview and diagnose</h3><p class="description">Administrator-only preview of unsaved choices. Department and individual restrictions remain. No changes are published until you save.</p><div class="fh-form-grid">';
+         dropdown('preview_member','Faculty member',$member,$choices);
+         dropdown('preview_view','Preview view','card',['card'=>'Directory card','quick'=>'Quick view','full'=>'Full profile']);
+         dropdown('preview_width','Viewport','desktop',['desktop'=>'Desktop','tablet'=>'Tablet','mobile'=>'Mobile']);
+         echo '</div><div id="fh-live-diagnostic" class="fh-diagnostic" role="status" aria-live="polite">Loading preview diagnostics…</div><p><a id="fh-review-experience-link" class="button" target="_blank" rel="noopener noreferrer" href="'.esc_url(admin_url('post.php?post='.$member.'&action=edit#fh-experience-approval')).'">Review / approve this faculty experience</a> <a id="fh-inspect-link" class="button" target="_blank" rel="noopener noreferrer" href="'.esc_url(admin_link('fh-controls',['faculty'=>$member])).'">Inspect saved restrictions</a> <button type="button" class="button" id="fh-refresh-preview">Refresh preview</button></p><div class="fh-live-preview-wrap"><iframe title="Live directory design preview" id="fh-live-design-preview" sandbox="" style="width:100%;height:420px;border:1px solid #ccd0d4"></iframe></div>';
+     }
+-    if (!$choices) echo '<p id="fh-studio-preview" class="description">No published faculty yet. The fictional template previews above are available without faculty records.</p>';
+-    echo '<span id="fh-studio-save"></span>';
+     tick('confirm_allow','I confirm newly allowed or newly expanded information is approved for public display (required when widening access).');
+     echo '<p class="description">Saving updates the global permissions and the three live views together. Existing department exceptions and faculty data are preserved.</p>';
+     close_form('Save faculty display settings'); end_section();
+@@ -325,7 +271,7 @@
+     ob_start();
+     echo '<main class="fhr fhr-v2" style="'.esc_attr(directory_style($p)).'">';
+     if ($view==='card') { echo '<div class="fhr-grid fhr-preview-grid">'; directory_card($post->ID,$d,[],$p,false); echo '</div>'; }
+-    else { directory_profile_content($post->ID,$d,$p,$view,input('preview_width')==='mobile'?'mobile':'desktop'); }
++    else { directory_profile_content($post->ID,$d,$p,$view); }
+     echo '</main>';
+     $html=ob_get_clean(); $diagnostic=[];
+     foreach (directory_fields() as $key=>$label) {
+@@ -336,45 +282,25 @@
+     wp_send_json_success(['html'=>$html,'diagnostic'=>$diagnostic,'experience_verified'=>directory_experience_verified($post->ID),'edit_url'=>admin_url('post.php?post='.$post->ID.'&action=edit#fh-experience-approval'),'inspector_url'=>admin_link('fh-controls',['faculty'=>$post->ID])]);
+ }
+ function directory_style($p) {
+-    return '--fhr-accent:'.$p['accent'].';--fhr-radius:'.$p['radius'].'px;--fhr-photo:'.$p['photo'].'px;--fhr-gap:'.$p['gap'].'px;--fhr-padding:'.$p['padding'].'px;--fhr-desktop:'.$p['desktop_columns'].';--fhr-tablet:'.$p['tablet_columns'].';--fhr-mobile:'.$p['mobile_columns'].';--fhr-profile-photo:'.$p['visual']['desktop_photo'].'px;--fhr-profile-photo-mobile:'.$p['visual']['mobile_photo'].'px';
++    return '--fhr-accent:'.$p['accent'].';--fhr-radius:'.$p['radius'].'px;--fhr-photo:'.$p['photo'].'px;--fhr-gap:'.$p['gap'].'px;--fhr-padding:'.$p['padding'].'px;--fhr-desktop:'.$p['desktop_columns'].';--fhr-tablet:'.$p['tablet_columns'].';--fhr-mobile:'.$p['mobile_columns'];
+ }
+ function directory_template_class($p,$view) {
+-    return 'fhr-'.$view.'-desktop-'.$p[$view]['desktop'].' fhr-'.$view.'-mobile-'.$p[$view]['mobile'].' '.directory_visual_classes($p);
+-}
+-function directory_visual_classes($p) {
+-    $v=$p['visual']??directory_design_defaults()['visual']; $classes=[];
+-    foreach(['header','shape','highlights','qualification','interests','sections','platforms'] as $k) $classes[]='fhr-opt-'.$k.'-'.$v[$k];
+-    $classes[]=$v['section_icons']?'fhr-opt-section-icons':'fhr-opt-no-section-icons';
+-    return implode(' ',$classes);
++    return 'fhr-'.$view.'-desktop-'.$p[$view]['desktop'].' fhr-'.$view.'-mobile-'.$p[$view]['mobile'];
+ }
+ function directory_field($k,$v) {
+     if ($k==='highest_qualification') { return '<div class="fh-field fh-field-highest_qualification"><span>Highest qualification</span>'.esc_html($v).'</div>'; }
+     if ($k==='links') {
+         $labels=['orcid'=>'ORCID','scholar'=>'Google Scholar','scopus'=>'Scopus','wos'=>'Web of Science','researchgate'=>'ResearchGate','website'=>'Professional website'];
+         $html='<div class="fh-field fh-field-links"><span>Academic profile links</span><div class="fhr-academic-links">';
+-        foreach ($v as $key=>$url) { if (isset($labels[$key]) && esc_url($url)) { $html.='<a href="'.esc_url($url).'" rel="noopener noreferrer"><span class="fhr-platform-mark fhr-platform-'.esc_attr($key).'" aria-hidden="true">'.esc_html(['orcid'=>'iD','scholar'=>'G','scopus'=>'S','wos'=>'W','researchgate'=>'RG','website'=>'↗'][$key]).'</span>'.esc_html($labels[$key]).'</a>'; } }
++        foreach ($v as $key=>$url) { if (isset($labels[$key]) && esc_url($url)) { $html.='<a href="'.esc_url($url).'" rel="noopener noreferrer">'.esc_html($labels[$key]).'</a>'; } }
+         return $html.'</div></div>';
+     }
+-    if ($k==='qualification') {
+-        $html='<div class="fh-field fh-field-qualification"><span>Qualifications</span><ul class="fhr-qual-list">';
+-        foreach(explode("\n",$v) as $line) {
+-            $parts=explode(' · ',$line); $html.='<li><span class="fhr-qual-degree">'.esc_html(array_shift($parts)).'</span>';
+-            foreach($parts as $part) $html.='<span class="fhr-qual-sep"> · </span><span class="fhr-qual-part">'.esc_html($part).'</span>';
+-            $html.='</li>';
+-        }
+-        return $html.'</ul></div>';
+-    }
+-    if($k==='interests') {
+-        $html='<div class="fh-field fh-field-interests"><span>Research interests</span><div class="fhr-interest-list">';
+-        foreach(explode(',',$v) as $i=>$part) $html.=($i?'<span class="fhr-tag-sep">, </span>':'').'<span class="fhr-interest-tag">'.nl2br(esc_html(trim($part))).'</span>';
+-        return $html.'</div></div>';
+-    }
++    if ($k==='qualification') { return '<div class="fh-field fh-field-qualification"><span>Qualifications</span><ul><li>'.implode('</li><li>',array_map('esc_html',explode("\n",$v))).'</li></ul></div>'; }
+     return field_html($k,$v);
+ }
+ function directory_identity($id,$d,$heading='h2') {
+     echo '<div class="fhr-identity">';
+-    if($id===0 && isset($d['photo'])) echo '<svg class="fhr-photo fhr-sample-photo" viewBox="0 0 100 120" role="img" aria-label="Fictional portrait placeholder"><rect width="100" height="120" fill="#dce8f2"/><circle cx="50" cy="39" r="22" fill="#8ba9c2"/><path d="M10 120v-11a40 40 0 0 1 80 0v11" fill="#587b98"/></svg>';
+-    else review_photo($id,$d);
++    review_photo($id,$d);
+     echo '<div class="fhr-summary"><'.$heading.'>'.esc_html($d['name']).'</'.$heading.'>';
+     if (isset($d['designation'])) { echo '<div class="fhr-role">'.esc_html($d['designation']).'</div>'; }
+     if (isset($d['department'])) { echo '<p>'.esc_html($d['department']).'</p>'; }
+@@ -394,23 +320,10 @@
+     }
+     echo '</article>';
+ }
+-function directory_profile_content($id,$d,$p,$view,$preview_device=null) {
+-    $templates=[$p[$view]['desktop'],$p[$view]['mobile']];
+-    $new=array_intersect($templates,['modern_portfolio','sidebar','cv','accordion']);
+-    $accordion=in_array('accordion',$templates,true);
+-    $highlights=array_intersect($templates,['modern_portfolio','sidebar','accordion']);
++function directory_profile_content($id,$d,$p,$view) {
+     echo '<article class="fhr-portfolio fhr-'.esc_attr($view).' '.esc_attr(directory_template_class($p,$view)).'">';
+-    echo '<div class="fhr-profile-header">';
+     directory_identity($id,$d,$view==='full'?'h1':'h2');
+     $selected=directory_view_fields($p,$view);
+-    $highlight_keys=array_values(array_filter(['highest_qualification','total','teaching'],fn($k)=>in_array($k,$selected,true)&&isset($d[$k])));
+-    if($highlights && $highlight_keys) {
+-        echo '<div class="fhr-highlights">';
+-        foreach($highlight_keys as $key) echo '<div class="fhr-highlight"><span class="fhr-highlight-icon" aria-hidden="true">'.($key==='highest_qualification'?'◇':($key==='total'?'◷':'▤')).'</span>'.directory_field($key,$d[$key]).'</div>';
+-        echo '</div>';
+-    }
+-    if($view==='full'&&!empty($p['visual']['print'])) echo '<button type="button" class="fhr-print" data-fhr-print>Print profile</button>';
+-    echo '</div>';
+     $sections=[
+         'Overview'=>['highest_qualification','total','bio'],
+         'Educational qualifications'=>['qualification'],
+@@ -420,27 +333,22 @@
+         'Other academic contributions'=>['academic'],
+         'Contact and CV'=>['email','phone','cv'],
+     ];
+-    if ($view==='quick' && !$new) { $sections=['Summary'=>$selected]; }
++    if ($view==='quick') { $sections=['Summary'=>$selected]; }
+     else {
+         $known=array_merge(...array_values($sections));
+         $sections['Additional information']=array_values(array_diff($selected,$known,['photo','designation','department']));
++        // Order groups by their first selected field, and order fields within each group.
+         $order=array_flip($selected);
+         uasort($sections,function($a,$b) use($order) { return min(array_map(fn($k)=>$order[$k] ?? PHP_INT_MAX,$a ?: [''])) <=> min(array_map(fn($k)=>$order[$k] ?? PHP_INT_MAX,$b ?: [''])); });
+     }
+-    $icons=['Overview'=>'◇','Educational qualifications'=>'▤','Professional experience'=>'◷','Teaching and research'=>'✧','Academic profiles and publications'=>'▥','Other academic contributions'=>'＋','Contact and CV'=>'✉','Additional information'=>'·','Summary'=>'◇'];
+     echo '<div class="fhr-portfolio-content">';
+     foreach ($sections as $label=>$keys) {
+         $keys=array_values(array_filter($selected,fn($k)=>in_array($k,$keys,true) && !in_array($k,['photo','designation','department'],true) && isset($d[$k])));
+         if (!$keys) { continue; }
+-        $only=$highlights&&!array_diff($keys,$highlight_keys);
+-        $class='fhr-profile-section'.($only?' fhr-highlight-only':'').($label==='Educational qualifications'?' fhr-qual-section':'');
+-        $heading='<span class="fhr-section-icon" aria-hidden="true">'.($icons[$label]??'·').'</span>'.esc_html($label);
+-        if($accordion) echo '<details class="'.esc_attr($class).'"'.(($preview_device && $p[$view][$preview_device]==='accordion') || ($id===0 && $p[$view]['desktop']==='accordion' && $p[$view]['mobile']==='accordion')?'':' open').'><summary>'.$heading.'</summary>';
+-        else echo '<section class="'.esc_attr($class).'">';
+-        if ($view==='full'||$new) echo '<h2>'.$heading.'</h2>';
+-        echo '<div class="fhr-section-body">';
+-        foreach ($keys as $k) echo directory_field($k,$d[$k]);
+-        echo '</div>'.($accordion?'</details>':'</section>');
++        echo '<section class="fhr-profile-section">';
++        if ($view==='full') { echo '<h2>'.esc_html($label).'</h2>'; }
++        foreach ($keys as $k) { echo directory_field($k,$d[$k]); }
++        echo '</section>';
+     }
+     echo '</div></article>';
+ }
