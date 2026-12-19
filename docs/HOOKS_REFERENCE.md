@@ -1,0 +1,5 @@
+# Hooks reference
+
+`facultyhub.php` registers init (`register_types`), admin_menu, add_meta_boxes, save_post_fh_faculty, save_post_fh_work, admin_post_fh_action, admin_enqueue_scripts and activation. Core adds plugins_loaded migration, clean_post_cache and set_object_terms invalidation. DirectoryDesign adds save_post_fh_faculty at priority 20 and wp_ajax_fh_live_design_preview. Review adds wp_insert_post_data guard, admin menu, admin_post_fh_stage and private template gate. Directory adds admin_post_fh_directory, template_redirect, rest_prepare_page, pre_get_posts, get_the_excerpt and the_content protection and retired-path redirect. Admin includes wp_ajax_fh_preview.
+
+Emitted: `facultyhub_changed` (zero arguments, may fire multiple times; listeners idempotent), `litespeed_purge_post` (page ID), `litespeed_purge_url` (permalink), `litespeed_control_set_nocache` (reason). Do not depend on LiteSpeed being installed. Historical Elementor registration is not wired. No stable public extension filter for bypassing privacy; do not introduce one. Verify hook priorities and nonce/capability in source before modifying.
