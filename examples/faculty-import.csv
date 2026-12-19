@@ -1,0 +1,3 @@
+external_key,name,department,designation,qualification,email
+DEMO-001,Demo Faculty A,Demo Computing,Assistant Professor,M.E.,faculty-a@example.invalid
+DEMO-002,Demo Faculty B,Demo Engineering,Associate Professor,Ph.D.,faculty-b@example.invalid
