@@ -1,0 +1,307 @@
+.fh-root,
+.fh-root * {
+  box-sizing: border-box;
+}
+.fh-root {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fh-directory {
+  color: var(--fh-ink, #222);
+  font-size: var(--fh-font, 15px);
+}
+.fh-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--fh-desktop, 3), minmax(0, 1fr));
+  gap: var(--fh-gap, 18px);
+  max-width: 100%;
+}
+.fh-card {
+  min-width: 0;
+  padding: var(--fh-pad, 18px);
+  border: 1px solid #d9e1e7;
+  border-radius: var(--fh-radius, 12px);
+  background: var(--fh-bg, #fff);
+  text-align: var(--fh-align, center);
+  box-shadow: 0 3px 12px #00000009;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.fh-card[hidden],
+.fh-empty[hidden] {
+  display: none !important;
+}
+.fh-card-body {
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+}
+.fh-root .fh-photo {
+  width: min(100%, var(--fh-photo, 110px));
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+.fh-shape-rounded .fh-photo {
+  border-radius: 12px;
+}
+.fh-shape-square .fh-photo {
+  border-radius: 0;
+}
+.fh-card h3,
+.fh-full h2 {
+  color: var(--fh-accent, #235587);
+  font-size: 1.25em;
+  margin: 0 0 10px;
+  line-height: 1.35;
+}
+.fh-field {
+  margin: 6px 0;
+  line-height: 1.5;
+}
+.fh-field span {
+  font-weight: 600;
+  display: block;
+  font-size: 0.83em;
+  opacity: 0.85;
+}
+.fh-field-designation {
+  font-weight: 600;
+}
+.fh-field-designation span {
+  display: none;
+}
+.fh-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.fh-root .fh-button,
+.fh-root button,
+.fh-dialog button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--fh-accent, #235587);
+  border-radius: 6px;
+  padding: 9px 12px;
+  background: var(--fh-accent, #235587);
+  color: #fff;
+  text-decoration: none;
+  line-height: 1.4;
+}
+.fh-root .fh-preview {
+  background: transparent;
+  color: var(--fh-accent, #235587);
+}
+.fh-search-label {
+  display: block;
+  margin: 0 0 16px;
+  font-weight: 600;
+}
+.fh-search {
+  display: block;
+  width: min(100%, 420px);
+  margin-top: 5px;
+  padding: 10px;
+  border: 1px solid #9ca8b4;
+  border-radius: 6px;
+}
+.fh-layout-horizontal .fh-card,
+.fh-layout-compact .fh-card,
+.fh-layout-leadership .fh-card {
+  flex-direction: row;
+  align-items: flex-start;
+  text-align: left;
+}
+.fh-layout-horizontal .fh-photo,
+.fh-layout-leadership .fh-photo {
+  width: min(32%, var(--fh-photo));
+}
+.fh-layout-compact .fh-grid,
+.fh-layout-table .fh-grid,
+.fh-layout-leadership .fh-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.fh-layout-compact .fh-photo {
+  width: 64px;
+}
+.fh-layout-table .fh-card {
+  flex-direction: row;
+  text-align: left;
+  border-radius: 0;
+  box-shadow: none;
+}
+.fh-layout-table .fh-photo {
+  width: 54px;
+}
+.fh-layout-table .fh-card-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.fh-layout-table .fh-card-body > * {
+  flex: 1 1 120px;
+}
+.fh-layout-modern .fh-card,
+.fh-layout-academic .fh-card,
+.fh-layout-research .fh-card {
+  border-top: 5px solid var(--fh-accent);
+}
+.fh-layout-minimal .fh-card {
+  border: 0;
+  box-shadow: none;
+}
+.fh-layout-academic .fh-card,
+.fh-layout-research .fh-card {
+  text-align: left;
+  align-items: flex-start;
+}
+.fh-layout-overlay .fh-photo {
+  width: 100%;
+  aspect-ratio: 4/3;
+  border-radius: 8px;
+}
+.fh-layout-carousel .fh-grid {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 10px;
+}
+.fh-layout-carousel .fh-card {
+  flex: 0 0 min(85%, 320px);
+  scroll-snap-align: start;
+}
+.fh-full {
+  background: #fff;
+  color: #222;
+  padding: clamp(12px, 3vw, 30px);
+  max-width: 900px;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+.fh-full header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  border-bottom: 2px solid #235587;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+}
+.fh-full .fh-field {
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+.fh-full .fh-field span {
+  font-size: 0.9em;
+}
+.fh-full h3 {
+  font-size: 1.15em;
+}
+.fh-profile-page {
+  padding: 20px;
+}
+.fh-dialog {
+  border: 0;
+  border-radius: 12px;
+  padding: 16px;
+  width: min(92vw, 760px);
+  max-width: 92vw;
+  max-height: 90dvh;
+  overflow: auto;
+  background: #fff;
+  color: #222;
+  overscroll-behavior: contain;
+}
+.fh-dialog::backdrop {
+  background: #0008;
+}
+.fh-dialog .fh-close {
+  display: block;
+  margin-left: auto;
+}
+.fh-dialog * {
+  box-sizing: border-box;
+}
+.fh-root :focus-visible,
+.fh-dialog :focus-visible {
+  outline: 3px solid #d49221;
+  outline-offset: 3px;
+}
+@media (max-width: 1024px) {
+  .fh-grid {
+    grid-template-columns: repeat(var(--fh-tablet, 2), minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .fh-grid {
+    grid-template-columns: repeat(var(--fh-mobile, 1), minmax(0, 1fr));
+  }
+  .fh-layout-table .fh-card-body {
+    display: block;
+  }
+  .fh-layout-horizontal .fh-photo,
+  .fh-layout-leadership .fh-photo {
+    width: min(28%, 90px);
+  }
+  .fh-actions {
+    justify-content: flex-start;
+  }
+  .fh-card {
+    padding: min(14px, var(--fh-pad));
+  }
+}
+@media print {
+  .fh-print,
+  .fh-dialog .fh-close,
+  .fh-actions,
+  .fh-search-label {
+    display: none !important;
+  }
+}
+.fh-root .fh-card {
+  border-width: var(--fh-border, 1px);
+  box-shadow: var(--fh-shadow, none);
+}
+.fh-root .fh-card .fh-photo {
+  object-fit: var(--fh-fit, cover);
+}
+.fh-root .fh-actions > * {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.fh-root .fh-full header > * {
+  min-width: 0;
+}
+@media (max-width: 1024px) {
+  .fh-directory {
+    font-size: var(--fh-tablet-font, 15px);
+  }
+}
+@media (max-width: 767px) {
+  .fh-directory {
+    font-size: var(--fh-mobile-font, 15px);
+  }
+}
+@media print {
+  body:has(.fh-profile-page) > :is(header, footer),
+  .fh-profile-page ~ footer,
+  .fh-profile-page .fh-print {
+    display: none;
+  }
+  .fh-full li,
+  .fh-full .fh-field {
+    break-inside: avoid;
+  }
+}
