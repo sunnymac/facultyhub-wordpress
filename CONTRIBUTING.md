@@ -1,0 +1,3 @@
+# Contributing
+
+Use a focused branch; start with AGENTS.md and the feature matrix. Describe the problem, changes, privacy impact, compatibility and rollback. Prefer additive storage changes, small reviewable diffs and same-renderer fixtures. Run the commands in docs/TESTING.md, add regression cases, update docs and changelog, and include only fictional screenshots. Do not post production exports, logs, credentials or personal identifiers. Follow WordPress capabilities, nonce, validation and context-appropriate escaping. Review original and new storage values on a disposable upgrade. Send security issues privately as described in SECURITY.md. By contributing, license contributions under GPL-2.0-or-later.

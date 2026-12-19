@@ -1,0 +1,29 @@
+# Secrets, local configuration and databases
+.env
+.env.*
+!.env.example
+wp-config.php
+*.sql
+*.sql.gz
+*.wpress
+*.pem
+*.key
+*.log
+*.bak
+*.backup
+backups/
+private/
+exports/
+wp-content/uploads/
+node_modules/
+vendor/
+__pycache__/
+.pytest_cache/
+.playwright/
+.DS_Store
+Thumbs.db
+release-output/
+dist/
+*.bundle
+*.zip
+# Explicitly tracked fictional screenshots and workbook examples remain allowed.
