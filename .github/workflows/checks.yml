@@ -1,0 +1,66 @@
+name: Standalone checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  lint-and-unit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: set -e; for f in assets/*.js; do node --check "$f"; done
+      - run: php tests/run.php && php tests/visibility.php && php tests/directory-design.php && php tests/visibility-manager.php
+  wordpress:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: facultyhub_ci
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: wp-cli
+          extensions: mysqli, zip, simplexml
+      - name: Run disposable WordPress checks
+        run: |
+          set -eu
+          export WP_ROOT="$RUNNER_TEMP/wp" FH_DISPOSABLE=yes FH_BOOT="$PWD/tests/boot.php"
+          wp core download --path="$WP_ROOT"
+          wp config create --path="$WP_ROOT" --dbname=facultyhub_ci --dbhost=127.0.0.1 --dbuser=root --dbpass=''
+          wp core install --path="$WP_ROOT" --url=http://127.0.0.1:8172 --title=Fixture --admin_user=fixture --admin_password="$(openssl rand -hex 24)" --admin_email=fixture@example.invalid --skip-email
+          mkdir "$WP_ROOT/wp-content/plugins/facultyhub"
+          cp -r assets includes integrations modules *.php "$WP_ROOT/wp-content/plugins/facultyhub/"
+          wp plugin activate facultyhub --path="$WP_ROOT"
+          bash tests/upgrade.sh
+  browser-fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          export CHROMIUM_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          python tests/display-admin-browser.py
+          python tests/directory-design-browser.py
+          python tests/visual-library-browser.py

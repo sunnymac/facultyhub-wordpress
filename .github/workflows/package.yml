@@ -1,0 +1,26 @@
+name: Build reviewed release assets
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: for f in assets/*.js; do node --check "$f" || exit 1; done
+      - run: php tests/run.php && php tests/visibility.php && php tests/directory-design.php && php tests/visibility-manager.php
+      - run: python3 scripts/package.py release-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FacultyHub-installation-package
+          path: release-output/
