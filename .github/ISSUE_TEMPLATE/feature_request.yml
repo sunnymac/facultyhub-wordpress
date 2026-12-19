@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest a reusable feature.
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and desired workflow
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed behavior, privacy and upgrade implications
+    validations:
+      required: true

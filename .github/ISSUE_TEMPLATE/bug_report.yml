@@ -1,0 +1,24 @@
+name: Bug report
+description: Report a reproducible FacultyHub issue using fictional data.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not include real faculty data, credentials, private URLs or sensitive screenshots. Report vulnerabilities privately.
+  - type: input
+    id: versions
+    attributes:
+      label: FacultyHub, WordPress, PHP and theme versions
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Fictional reproduction steps and expected/actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Redacted logs or fictional screenshot (optional)
